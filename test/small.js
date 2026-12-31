@@ -1,0 +1,8 @@
+// How far can small thumbnails be trusted?
+const launch=require('./chrome');const cats={ai:['Images_generated_by_Midjourney','Women_by_DALL-E','Images_generated_by_Image_Creator_by_Microsoft_Bing'],real:['Quality_images_of_people','Quality_images_of_food','Impressionist_paintings','Selfies']};
+(async()=>{const c=await launch();const p=await c.open(`chrome-extension://${c.ext}/popup.html`);await c.sleep(300);
+for(const w of (process.argv[2]||'120,250').split(','))for(const k of (process.argv[3]||'ai,real').split(',')){let all=[];for(const cat of cats[k]){const j=await(await fetch(`https://commons.wikimedia.org/w/api.php?format=json&action=query&generator=categorymembers&gcmtype=file&gcmlimit=30&prop=imageinfo&iiprop=url|mime&iiurlwidth=${w}&gcmtitle=Category:${cat}`,{headers:{'user-agent':'image-test/1.0'}})).json();
+const u=Object.values(j.query.pages).map(x=>x.imageinfo[0]).filter(i=>/jpeg|png|webp/.test(i.mime)).map(i=>i.thumburl).slice(0,20);
+all.push(...await p.eval(`Promise.all(${JSON.stringify(u)}.map(async u=>{const b=await createImageBitmap(await(await fetch(u)).blob());const c=new OffscreenCanvas(b.width,b.height);c.getContext('2d').drawImage(b,0,0);const f=new FileReader();const d=await new Promise(async r=>{f.onload=()=>r(f.result);f.readAsDataURL(await c.convertToBlob({type:'image/png'}))});return (await chrome.runtime.sendMessage({type:'check',url:d,frame:true})).p??-1}))`))}
+console.log(w+'px',k,'n',all.length,'err',all.filter(x=>x<0).length,[.5,.75,.92].map(t=>t+': '+Math.round(100*all.filter(x=>x>=t).length/all.length)+'%').join('  '))}
+await c.close();process.exit()})().catch(e=>{console.error(e);process.exit(1)});

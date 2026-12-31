@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>AI Blur</title>
+<link rel="stylesheet" href="popup.css"></head>
+<body>
+  <header><div><h1>AI Blur</h1><p id="status" role="status"></p></div><input type="checkbox" id="enabled" aria-label="Turn AI Blur on or off"></header>
+  <div id="rest">
+    <section id="siteBox"><label class="row"><span class="site" id="siteName"></span><input type="checkbox" id="site" aria-describedby="siteWarn"></label>
+      <p id="siteWarn" hidden>LinkedIn’s rules don’t allow extensions that change how its pages look. Turning this on could put your LinkedIn account at risk.</p></section>
+    <section id="whoBox" hidden><fieldset><legend id="whoName"></legend>
+      <div class="seg">
+        <label><input type="radio" name="who" value="auto">Automatic</label>
+        <label><input type="radio" name="who" value="blur">Always blur</label>
+        <label><input type="radio" name="who" value="show">Never blur</label>
+      </div></fieldset></section>
+    <section>
+      <h2>Check these</h2>
+      <label class="row">Images<input type="checkbox" id="images"></label>
+      <label class="row">Videos<input type="checkbox" id="videos"></label>
+      <label class="row">Text<input type="checkbox" id="text"></label>
+    </section>
+    <section><fieldset><legend>When it’s only a guess</legend>
+      <div class="seg">
+        <label><input type="radio" name="guess" value="tag">Tag it</label>
+        <label><input type="radio" name="guess" value="blur">Blur it</label>
+        <label><input type="radio" name="guess" value="off">Ignore it</label>
+      </div><p id="guessNote"></p></fieldset></section>
+    <section id="levelBox"><fieldset><legend>How easily it guesses</legend>
+      <div class="seg">
+        <label><input type="radio" name="level" value="relaxed">Relaxed</label>
+        <label><input type="radio" name="level" value="balanced">Balanced</label>
+        <label><input type="radio" name="level" value="strict">Strict</label>
+      </div><p id="levelNote"></p></fieldset></section>
+    <section><label class="row"><span>Hide until checked<p>Images start blurred and clear once they pass.</p></span><input type="checkbox" id="wait"></label></section>
+    <section id="listBox" hidden><details><summary id="listName"></summary><ul id="list"></ul></details></section>
+  </div>
+  <footer><p>Blurs content with a sign that it’s AI, such as a label. AI without one can get through.</p></footer>
+  <script src="rules.js"></script><script src="popup.js"></script>
+</body></html>

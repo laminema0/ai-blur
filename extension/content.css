@@ -1,0 +1,18 @@
+/* Unchecked media starts blurred, so nothing flashes before the check. */
+html:not([data-aiblur-off]):not([data-aiblur-nowait]):not([data-aiblur-noimg]) img:not([data-aiblur]),
+html:not([data-aiblur-off]):not([data-aiblur-nowait]):not([data-aiblur-novid]) video:not([data-aiblur]) {
+  filter: blur(24px) !important;
+  clip-path: inset(0) !important;
+  transition: none !important;
+}
+html:not([data-aiblur-off]):not([data-aiblur-noimg]) img[data-aiblur="ai"],
+html:not([data-aiblur-off]):not([data-aiblur-novid]) video[data-aiblur="ai"] {
+  filter: blur(32px) saturate(.4) !important;
+  clip-path: inset(0) !important;
+  transition: none !important;
+}
+html:not([data-aiblur-off]):not([data-aiblur-notext]) [data-aiblur-text="ai"] {
+  filter: blur(7px) !important;
+  user-select: none !important;
+  transition: none !important;
+}

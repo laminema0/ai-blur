@@ -1,0 +1,5 @@
+// Lists every warning and error Chrome shows for the extension on chrome://extensions.
+const launch=require('./chrome');(async()=>{const c=await launch();const p=await c.open('chrome://extensions');await c.sleep(6000);
+await p.eval(`chrome.developerPrivate.updateProfileConfiguration({inDeveloperMode:true}).then(()=>chrome.developerPrivate.updateExtensionConfiguration({extensionId:'${c.ext}',errorCollection:true})).then(()=>chrome.developerPrivate.reload('${c.ext}',{failQuietly:true,populateErrorForUnpacked:true})).then(()=>1)`);await c.sleep(6000);
+const i=JSON.parse(await p.eval(`chrome.developerPrivate.getExtensionInfo('${c.ext}').then(i=>JSON.stringify({install:i.installWarnings,manifest:i.manifestErrors,runtime:i.runtimeErrors,state:i.state,version:i.version}))`));
+console.log(JSON.stringify(i,null,1));const n=(i.install||[]).length+i.manifest.length+i.runtime.length;console.log(n?n+' WARNINGS':'NO WARNINGS');await c.close();process.exit(n?1:0)})().catch(e=>{console.error(e);process.exit(2)});
