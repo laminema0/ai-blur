@@ -10,7 +10,7 @@ t('phrases and notices in other languages',()=>{for(const s of['Als KI-Sprachmod
 t('AI accounts and hashtags',()=>{for(const p of['/midjourney/','/ai.art.daily/','/@ai_models','/the.ai.artist/','/aiart_gallery','/midjourney/status/12'])a.ok(R.aiAccount(p),p);
  for(const p of['/natgeo/','/hawaii.art/','/aida_model/','/maiart/','/ai.news/','/openai/','/explore/','/','/p/ai-art'])a.ok(!R.aiAccount(p),p);
  a.ok(R.tagIn('Sunset over Mars #space #aiart #mars'));a.ok(!R.tagIn('My #painting of #hawaii'));a.ok(!!R.siteName('www.instagram.com')&&!!!R.siteName('notx.com'))});
-t('off on LinkedIn unless turned on',()=>{const d=R.DEFAULTS;for(const h of['linkedin.com','de.linkedin.com','www.linkedin.com'])a.ok(R.siteOff(h,d)&&!R.siteOff(h,{...d,allowSites:['linkedin.com']}),h);
+t('never on LinkedIn',()=>{const d=R.DEFAULTS;for(const h of['linkedin.com','de.linkedin.com','www.linkedin.com'])a.ok(R.siteOff(h,d)&&R.siteOff(h,{...d,allowSites:['linkedin.com']})&&R.never(h),h);
  for(const h of['instagram.com','notlinkedin.com','linkedin.com.evil.test'])a.ok(!R.siteOff(h,d),h);a.ok(R.siteOff('x.com',{...d,offSites:['x.com']}))});
 t('profiles that say they post AI pictures',()=>{
  for(const s of['Pioneering AI artist & fashion design','✨ Crea conmigo tu Influencer IA','✨Daily AI Creations','The World’s First Digital Supermodel','KI-Künstlerin aus Berlin','Virtual influencer','All images made with AI','AI art • prints','تصاویر هوش مصنوعی'])a.ok(R.aiBio(s),s);

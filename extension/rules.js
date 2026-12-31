@@ -101,18 +101,16 @@ globalThis.AIBlurRules = (() => {
 
   // Chance the model must report before something is blurred.
   const LEVELS = { relaxed: 0.92, balanced: 0.75, strict: 0.42 };
-  // Sites whose rules forbid extensions that change how their pages look. Off there unless the user turns it on.
-  const OFF_BY_DEFAULT = ['linkedin.com'];
-  const offByDefault = host => OFF_BY_DEFAULT.find(h => hostIn(host, [h])) || null;
-  const siteOff = (host, v) => {
-    const d = offByDefault(host);
-    return (Array.isArray(v.offSites) && v.offSites.includes(host)) || (!!d && !(Array.isArray(v.allowSites) && v.allowSites.includes(d)));
-  };
-  const DEFAULTS = { enabled: true, images: true, videos: true, text: true, wait: true, level: 'balanced', guess: 'tag', offSites: [], allowSites: [], accounts: {} };
+  // Sites whose rules forbid extensions that change how their pages look. AI Blur never runs there, and no setting
+  // changes that. The manifest also keeps it off these pages (exclude_matches), and policy.js never loads from them.
+  const NEVER = ['linkedin.com'];
+  const never = host => hostIn(host, NEVER);
+  const siteOff = (host, v) => never(host) || (Array.isArray(v.offSites) && v.offSites.includes(host));
+  const DEFAULTS = { enabled: true, images: true, videos: true, text: true, wait: true, level: 'balanced', guess: 'tag', offSites: [], accounts: {} };
   const GUESS = ['tag', 'blur', 'off']; // what to do when only the picture model thinks so
 
   return {
-    LEVELS, GUESS, DEFAULTS, offByDefault, siteOff, giveaway, caption,
+    LEVELS, GUESS, DEFAULTS, never, siteOff, giveaway, caption,
     label: s => s.length < 70 && (LABEL.test(s.trim()) || LABEL_INTL.test(s.trim())),
     socialLabel: s => s.length < 50 && SOCIAL_LABEL.test(s), mayLabel: s => MAY_LABEL.test(s), linkTrace: h => LINK_TRACE.test(h),
     leftoverFormatting: s => (s.match(/\*\*[^*\n]{2,80}\*\*|(?:^|\n)#{2,4} \S/g) || []).length >= 2,

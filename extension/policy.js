@@ -20,6 +20,7 @@ globalThis.AIBlurPolicy = (() => {
     if (url.length > MAX_URL) return null;
     let u; try { u = new URL(url); } catch { return null; }
     if ((u.protocol !== 'https:' && u.protocol !== 'http:') || u.username || u.password) return null;
+    if (/(^|\.)(linkedin|licdn)\.com\.?$/.test(u.hostname)) return null; // LinkedIn's rules: load nothing from it
     if (isPrivate(u.hostname) && u.origin !== pageOrigin) return null;
     if (u.protocol === 'http:' && /^https:/.test(pageOrigin || '')) { if (u.port) return null; u.protocol = 'https:'; }
     u.hash = '';

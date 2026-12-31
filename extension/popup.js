@@ -33,9 +33,9 @@ const NOTES = {
     $('rest').inert = !cfg.enabled;
     $('siteBox').hidden = !site;
     const here = site && !AIBlurRules.siteOff(site, cfg);
-    $('siteWarn').hidden = !site || !AIBlurRules.offByDefault(site);
+    const never = !!site && AIBlurRules.never(site); $('siteWarn').hidden = !never; $('siteRow').hidden = never;
     if (site) { $('siteName').textContent = 'Run on ' + site; $('site').checked = here; }
-    $('status').textContent = !cfg.enabled ? 'Switched off. Nothing is checked.' : !site ? 'Can’t run on this page' : !here ? 'Off on this site' : n ? `${n} blurred on this page` : 'Nothing blurred on this page';
+    $('status').textContent = !cfg.enabled ? 'Switched off. Nothing is checked.' : !site ? 'Can’t run on this page' : never ? 'Never runs on LinkedIn' : !here ? 'Off on this site' : n ? `${n} blurred on this page` : 'Nothing blurred on this page';
   }
   const save = patch => { cfg = { ...cfg, ...patch }; chrome.storage.local.set(patch); draw(); };
   // The background page does the saving, so two open pages cannot overwrite each other.
@@ -45,10 +45,8 @@ const NOTES = {
   for (const k of ['enabled', 'images', 'videos', 'text', 'wait']) $(k).onchange = e => save({ [k]: e.target.checked });
   document.querySelectorAll('[name=level]').forEach(r => r.onchange = () => save({ level: r.value }));
   $('site').onchange = e => {
-    const special = AIBlurRules.offByDefault(site), without = (list, x) => list.filter(s => s !== x);
-    const patch = { offSites: e.target.checked || special ? without(cfg.offSites, site) : [...cfg.offSites, site] };
-    if (special) patch.allowSites = e.target.checked ? [...without(cfg.allowSites, special), special] : without(cfg.allowSites, special);
-    save(patch);
+    const others = cfg.offSites.filter(s => s !== site);
+    save({ offSites: e.target.checked ? others : [...others, site] });
   };
   draw();
   const health = await Promise.race([chrome.runtime.sendMessage({ type: 'health' }).catch(() => ({ error: 1 })), new Promise(r => setTimeout(() => r({ error: 1 }), 20000))]);

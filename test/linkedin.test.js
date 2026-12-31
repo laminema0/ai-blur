@@ -5,11 +5,13 @@ const html=Buffer.from(`<!doctype html><meta charset=utf-8><article><span>AI-gen
 const page=async()=>{const t=await c.open();c.subs.push(m=>{if(m.sessionId===t.sid&&m.method==='Fetch.requestPaused')t.s('Fetch.fulfillRequest',{requestId:m.params.requestId,responseCode:200,responseHeaders:[{name:'content-type',value:'text/html'}],body:html})});await t.s('Fetch.enable',{patterns:[{urlPattern:'*linkedin.com*'}]});await t.s('Page.navigate',{url:'https://www.linkedin.com/feed/'});await c.sleep(3500);return t};
 const t=await page();ok('test page is shown under the LinkedIn address',await t.eval("location.hostname==='www.linkedin.com'&&early.length>=60"));
 ok('nothing is ever blurred, not even briefly',await t.eval("early.every(x=>x==='none')"));
-ok('no marks and no added elements',await t.eval("!i.hasAttribute('data-aiblur')&&!document.querySelector('aiblur-badges')"));
-const p=await c.open();await p.s('Page.addScriptToEvaluateOnNewDocument',{source:"chrome.tabs.query=async()=>[{id:1,url:'https://www.linkedin.com/feed/'}]"});await p.s('Page.navigate',{url:`chrome-extension://${c.ext}/popup.html`});await c.sleep(1500);
-const q=e=>p.eval(e);console.log('info: popup',await q("JSON.stringify([document.getElementById('site').checked,siteWarn.hidden,siteWarn.offsetHeight,document.getElementById('status').textContent])"));ok('popup shows it off, with the warning',await q("!site.checked&&!siteWarn.hidden&&siteWarn.offsetHeight>20&&document.getElementById('status').textContent==='Off on this site'"));
+const clean="!i.hasAttribute('data-aiblur')&&!document.querySelector('aiblur-badges')&&![...document.documentElement.attributes].some(a=>/aiblur/.test(a.name))";
+ok('no trace of AI Blur in the page',await t.eval(clean));
+const inFrame=await t.eval("(async()=>{const f=document.createElement('iframe');f.src='about:blank';document.body.append(f);const m=f.contentDocument.createElement('img');f.contentDocument.body.append(m);await new Promise(r=>setTimeout(r,800));return f.contentWindow.getComputedStyle(m).filter+[...f.contentDocument.documentElement.attributes].length})()");ok('nor in empty frames inside it ('+inFrame+')',inFrame==='none0');
+const p=await c.open();await p.s('Page.addScriptToEvaluateOnNewDocument',{source:"chrome.tabs.query=async()=>[{id:1,url:'https://www.linkedin.com/feed/'}]"});await p.s('Page.navigate',{url:`chrome-extension://${c.ext}/popup.html`});await c.sleep(1500);const q=e=>p.eval(e);
+ok('popup says never, and has no switch for it',await q("siteRow.offsetHeight===0&&siteWarn.offsetHeight>20&&document.getElementById('status').textContent==='Never runs on LinkedIn'"));
 if(process.env.SHOT_DIR){await p.s('Emulation.setDeviceMetricsOverride',{width:320,height:560,deviceScaleFactor:2,mobile:false});await p.shot(process.env.SHOT_DIR+'/popup_li.png')}
-await q("document.getElementById('site').click()");await c.sleep(1500);ok('turning it on works at once',await t.eval("i.dataset.aiblur==='ai'"));
-const t2=await page();ok('and stays on for new pages',await t2.eval("i.dataset.aiblur==='ai'"));
-await q("document.getElementById('site').click()");await c.sleep(1000);ok('turning it off again works',await t2.eval("getComputedStyle(i).filter==='none'"));
+await q("chrome.storage.local.set({allowSites:['linkedin.com'],guess:'blur',level:'strict'})");await c.sleep(1200);const t2=await page();ok('an old "turned on" setting changes nothing',await t.eval(clean)&&await t2.eval(clean));
+ok('refuses to load LinkedIn pictures',/refused/.test(await q("chrome.runtime.sendMessage({type:'check',url:'https://media.licdn.com/a.jpg'}).then(r=>JSON.stringify(r))")));
+const o=await c.open('data:text/html,<img width=300 height=200 alt="AI-generated image">');await c.sleep(1500);ok('still works elsewhere',await o.eval("document.documentElement.hasAttribute('data-aiblur-off')===false"));
 await c.close();process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(2)});

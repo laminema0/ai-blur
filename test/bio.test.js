@@ -6,7 +6,8 @@ window.profile=(h,bio,extra='')=>{history.pushState({},'','/'+h+'/');document.bo
 window.feed=hs=>{history.pushState({},'','/');document.body.innerHTML='<main>'+hs.map(h=>'<article><a href="/'+h+'/">'+h+'</a>'+pic()+'</article>').join('')+'</main>'};
 window.marks=()=>[...document.images].map(i=>i.dataset.aiblur).join();profile('aria.one','Influencer IA')</script>`).toString('base64');
 const t=await c.open();c.subs.push(m=>{if(m.sessionId===t.sid&&m.method==='Fetch.requestPaused')t.s('Fetch.fulfillRequest',{requestId:m.params.requestId,responseCode:200,responseHeaders:[{name:'content-type',value:'text/html'}],body:html})});await t.s('Fetch.enable',{patterns:[{urlPattern:'*instagram.com*'}]});
-await t.s('Page.navigate',{url:'https://www.instagram.com/aria.one/'});await c.sleep(4000);const go=async e=>{await t.eval(e);await c.sleep(2000);return t.eval('marks()')};
+await t.s('Page.navigate',{url:'https://www.instagram.com/aria.one/'});await c.sleep(4000);// Wait until every picture has a verdict that stays the same for a second; a busy computer needs longer.
+const go=async e=>{await t.eval(e);await c.sleep(2000);const early=await t.eval('marks()');let m=early,same=0;for(let k=0;k<40&&same<4;k++){await c.sleep(250);const n=await t.eval('marks()');same=n===m&&n.split(',').every(Boolean)?same+1:0;m=n}if(m!==early)console.log('info: after 2 s "'+early+'", settled "'+m+'"');return m};
 ok('AI profile is blurred',await t.eval("marks()")==='ai');
 ok('next profile, a photographer, is not',await go("profile('real.two','Photographer in Mainz')")==='ok');
 ok('someone against AI is not',await go("profile('real.three','Painter. No AI art')")==='ok');

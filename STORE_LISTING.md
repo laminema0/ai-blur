@@ -1,6 +1,6 @@
 # Chrome Web Store: what to paste
 
-**Upload:** `ai-blur-2.0.2.zip`  **Category:** Tools  **Language:** English  **Price:** Free
+**Upload:** `ai-blur-2.0.3.zip`  **Category:** Tools  **Language:** English  **Price:** Free
 
 **Description**
 AI Blur hides images, videos and text that are labelled or known as AI-generated. Click anything blurred to reveal it. Pictures that only look AI-made get a small "Might be AI" tag and stay visible.
@@ -12,7 +12,7 @@ It blurs:
 • Accounts that say they post AI content, and accounts you choose yourself on Instagram, Threads, TikTok and X
 • Text labelled as AI-written, or with chatbot phrases left in
 
-AI Blur is off on LinkedIn unless you turn it on, because LinkedIn's rules don't allow extensions that change how its pages look.
+AI Blur never runs on LinkedIn, because LinkedIn's rules don't allow extensions that change how its pages look.
 
 Free, no account, no ads. Everything is checked on your device.
 

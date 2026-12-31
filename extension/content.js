@@ -1,6 +1,8 @@
 (() => {
   const R = globalThis.AIBlurRules, root = document.documentElement;
   if (!root || !R) return;
+  // A frame of another site inside LinkedIn: stay out of it as well.
+  if ([location.origin, ...location.ancestorOrigins || []].some(o => { try { return R.never(new URL(o).hostname); } catch { return false; } })) { root.toggleAttribute('data-aiblur-off', true); return; }
   const PATIENCE = 10000;      // Show unchecked media after this long rather than hide it forever.
   const SAMPLES = 12, SAMPLE_GAP = 1200; // first frames quickly, later ones further apart (see sample)
   let cfg = { ...R.DEFAULTS }, started = false, mine = new Map(); // mine: accounts on this site you chose to blur or show
@@ -36,8 +38,6 @@
     catch (e) { return { error: String(e) }; }  // Extension was updated or removed under this page.
   }
 
-  // On these sites change nothing, not even for a moment, until we know the user turned it on.
-  if (R.offByDefault(location.hostname)) root.toggleAttribute('data-aiblur-off', true);
   loadSettings();
   chrome.runtime.onMessage.addListener((msg, sender) => { if (sender.id === chrome.runtime.id && msg?.type === 'settings-changed') loadSettings(); });
 
@@ -150,7 +150,7 @@
 
   /* ---------- images ---------- */
   // Checks start several screens ahead, so pictures are decided before they scroll into view.
-  // scrollMargin does the same inside panels that scroll on their own (LinkedIn, for example).
+  // scrollMargin does the same inside panels that scroll on their own (many feeds do).
   const AHEAD = '4000px 800px', AT_ONCE = 4;
   const near = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;

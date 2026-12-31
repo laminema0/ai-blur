@@ -1,5 +1,5 @@
 importScripts('policy.js', 'rules.js');
-const { DEFAULTS, LEVELS, GUESS, siteOff, offByDefault, siteName, goodHandle } = AIBlurRules, SELF = chrome.runtime.getURL('').slice(0, -1);
+const { DEFAULTS, LEVELS, GUESS, siteOff, never, siteName, goodHandle } = AIBlurRules, SELF = chrome.runtime.getURL('').slice(0, -1);
 
 // Web pages' processes may never read saved settings, only what they need (see 'settings' below).
 chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
@@ -25,7 +25,7 @@ function replacePage(no) {
 }
 const warm = () => ensureOffscreen().catch(() => {});
 chrome.runtime.onStartup.addListener(warm);
-chrome.runtime.onInstalled.addListener(warm);
+chrome.runtime.onInstalled.addListener(() => { warm(); chrome.storage.local.remove('allowSites'); }); // allowSites: dropped in 2.0.3
 
 const siteOf = sender => { try { return new URL(sender.tab.url).hostname.replace(/^www\./, ''); } catch { return ''; } };
 
@@ -34,7 +34,7 @@ async function settingsFor(sender) {
   const v = { ...DEFAULTS, ...await chrome.storage.local.get(DEFAULTS) };
   let frame = ''; try { frame = new URL(sender.url).hostname.replace(/^www\./, ''); } catch {} // a LinkedIn box inside another site
   return {
-    enabled: v.enabled === true && !siteOff(siteOf(sender), v) && !(offByDefault(frame) && siteOff(frame, v)),
+    enabled: v.enabled === true && !siteOff(siteOf(sender), v) && !never(frame),
     images: v.images === true, videos: v.videos === true, text: v.text === true, wait: v.wait === true,
     level: Object.hasOwn(LEVELS, v.level) ? v.level : DEFAULTS.level,
     guess: GUESS.includes(v.guess) ? v.guess : DEFAULTS.guess,
@@ -99,6 +99,7 @@ async function toModel(job) {
 const active = new Map(), MAX_ACTIVE = 150; // checks in progress per tab, so no page can flood us
 async function check(msg, sender) {
   const own = !sender.tab || sender.origin === SELF, tab = own ? -1 : sender.tab.id;
+  if (!own && never(siteOf(sender))) return { error: 'refused' };
   const url = AIBlurPolicy.vet(msg.url, own ? null : sender.origin);
   if (!url) return { error: 'refused' };
   const n = active.get(tab) || 0; if (n >= MAX_ACTIVE) return { error: 'busy' };

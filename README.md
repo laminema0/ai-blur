@@ -18,7 +18,7 @@ You can change what happens to guesses in the popup: tag, blur or ignore.
 
 ## Install
 
-1. Download `ai-blur-2.0.2.zip` from this repository's Releases page and unzip it.
+1. Download `ai-blur-2.0.3.zip` from this repository's Releases page and unzip it.
 2. Open `chrome://extensions` and switch on **Developer mode**.
 3. Press **Load unpacked** and choose the unzipped folder.
 
@@ -40,7 +40,7 @@ There is no server, account, analytics or ads. To check a picture, the extension
 
 ## LinkedIn
 
-AI Blur is off on LinkedIn by default, because LinkedIn's rules prohibit extensions that change how its pages look. Turning it on there could put your account at risk.
+AI Blur never runs on LinkedIn, because LinkedIn's rules prohibit extensions that change how its pages look. There is no setting to turn it on there.
 
 ## Tests
 
