@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AI Blur: hide AI-generated content",
   "short_name": "AI Blur",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "description": "Blurs images, videos and text that look AI-generated before you see them. Free, and everything runs on your device.",
   "minimum_chrome_version": "124",
   "icons": {

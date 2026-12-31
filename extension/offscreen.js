@@ -5,6 +5,7 @@ import './policy.js';
 
 const SIZE = 384, RESIZE = 440, MAX_BYTES = 25e6, SELF = chrome.runtime.getURL('').slice(0, -1);
 const UNSURE_AT = Math.log(3), UNSURE_BAND = 2; // model score of 75%, and how near counts as unsure
+const PLAIN = 0.25; // share of plain colour above which a picture is a drawing, wireframe or screen design, where the model is often wrong
 const MEAN = [0.485, 0.456, 0.406], STD = [0.229, 0.224, 0.225];
 ort.env.wasm.wasmPaths = chrome.runtime.getURL('vendor/');
 ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) >> 1)) : 1;
@@ -52,7 +53,13 @@ function toTensor(bmp, part = 'centre') {
     out[n + i] = (gr / 255 - MEAN[1]) / STD[1];
     out[2 * n + i] = (b / 255 - MEAN[2]) / STD[2];
   }
-  return { flat: sq / n - (sum / n) ** 2 < 36, tensor: new ort.Tensor('float32', out, [1, 3, SIZE, SIZE]) };
+  const same = (i, j) => Math.max(Math.abs(data[i] - data[j]), Math.abs(data[i + 1] - data[j + 1]), Math.abs(data[i + 2] - data[j + 2])) <= 1;
+  let plain = 0, spots = 0;
+  for (let y = 0; y < SIZE - 4; y += 2) for (let x = 0; x < SIZE - 4; x += 2) {
+    const i = 4 * (y * SIZE + x); spots++;
+    if (same(i, i + 4) && same(i, i + 16) && same(i, i + 4 * SIZE) && same(i, i + 16 * SIZE)) plain++;
+  }
+  return { plain: plain / spots > PLAIN, flat: sq / n - (sum / n) ** 2 < 36, tensor: new ort.Tensor('float32', out, [1, 3, SIZE, SIZE]) };
 }
 
 // The model handles one image at a time: on-screen ones first, then in the order asked (pages ask for the nearest first).
@@ -85,8 +92,9 @@ async function pump() {
 const sigmoid = x => 1 / (1 + Math.exp(-x));
 // One look settles most pictures. When the answer is close to the line, look at three more parts and average (not without a graphics chip: too slow).
 async function judge(bmp, now, frame) {
-  const { flat, tensor } = toTensor(bmp);
+  const { flat, plain, tensor } = toTensor(bmp);
   if (flat) return { p: 0, skipped: 'flat' };
+  if (plain) return { p: 0, plain: true };
   let score = await infer(tensor, now), looks = 1;
   if (!frame && !now && backend === 'webgpu' && Math.abs(score - UNSURE_AT) < UNSURE_BAND && Math.min(bmp.width, bmp.height) >= 200) {
     const end = performance.now() + 1500;

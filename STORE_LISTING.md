@@ -1,6 +1,6 @@
 # Chrome Web Store: what to paste
 
-**Upload:** `ai-blur-2.0.3.zip`  **Category:** Tools  **Language:** English  **Price:** Free
+**Upload:** `ai-blur-2.0.4.zip`  **Category:** Tools  **Language:** English  **Price:** Free
 
 **Description**
 AI Blur hides images, videos and text that are labelled or known as AI-generated. Click anything blurred to reveal it. Pictures that only look AI-made get a small "Might be AI" tag and stay visible.

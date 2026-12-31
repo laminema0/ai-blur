@@ -18,7 +18,7 @@ You can change what happens to guesses in the popup: tag, blur or ignore.
 
 ## Install
 
-1. Download `ai-blur-2.0.3.zip` from this repository's Releases page and unzip it.
+1. Download `ai-blur-2.0.4.zip` from this repository's Releases page and unzip it.
 2. Open `chrome://extensions` and switch on **Developer mode**.
 3. Press **Load unpacked** and choose the unzipped folder.
 
@@ -31,6 +31,8 @@ In a small test on Wikimedia Commons pictures (December 2026):
 - It recognised 63 of 90 AI pictures.
 - It wrongly suspected 0 of 50 real photos of people and food.
 - It wrongly suspected 9 of 75 digital artworks and 3D images.
+
+Since 2.0.4 it no longer guesses on drawings, wireframes and screen designs with large plain areas, because it was often wrong there. That costs about 6% of its correct guesses.
 
 It does much worse on realistic AI people on social media. That is why its guesses are only tagged by default.
 
